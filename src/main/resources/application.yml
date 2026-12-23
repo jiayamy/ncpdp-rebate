@@ -1,0 +1,13 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: ncpdp-parser-proto
+  servlet:
+    multipart:
+      max-file-size: 200MB
+      max-request-size: 200MB
+
+ncpdp:
+  layouts-location: "classpath*:layouts/*.yaml"

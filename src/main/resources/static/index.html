@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NCPDP 返利平面文件解析原型 (v04.01)</title>
+  <style>
+    :root {
+      --bg: #f5f7fb; --card: #ffffff; --border: #e2e8f0;
+      --text: #1e293b; --muted: #64748b; --primary: #2563eb; --primary-hover: #1d4ed8;
+      --ok: #16a34a; --ok-bg: #dcfce7; --err: #dc2626; --err-bg: #fee2e2;
+      --warn: #d97706; --warn-bg: #fef3c7;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+    header { background: #0f172a; color: #fff; padding: 18px 28px; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { margin: 0; font-size: 19px; font-weight: 600; }
+    header span { font-size: 13px; color: #94a3b8; }
+    .container { max-width: 1400px; margin: 20px auto; padding: 0 20px 40px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; margin-bottom: 18px; box-shadow: 0 1px 2px rgba(0,0,0,0.03); }
+    .upload-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .upload-bar label { font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+    select, input[type="file"], input[type="text"] { padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; background: #fff; }
+    button { padding: 8px 16px; border: none; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer; background: var(--primary); color: #fff; }
+    button:hover { background: var(--primary-hover); }
+    button.secondary { background: #f1f5f9; color: var(--text); border: 1px solid var(--border); }
+    button.secondary:hover { background: #e2e8f0; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .stat { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+    .stat .label { font-size: 12px; color: var(--muted); }
+    .stat .val { font-size: 22px; font-weight: 700; margin-top: 4px; }
+    .stat.ok .val { color: var(--ok); }
+    .stat.err .val { color: var(--err); }
+    .kv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 18px; font-size: 13px; }
+    .kv-item .k { color: var(--muted); font-size: 12px; }
+    .kv-item .v { font-weight: 600; word-break: break-all; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .badge.ok { background: var(--ok-bg); color: var(--ok); }
+    .badge.err { background: var(--err-bg); color: var(--err); }
+    .badge.warn { background: var(--warn-bg); color: var(--warn); }
+    .tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+    .tab { padding: 8px 16px; cursor: pointer; font-size: 14px; font-weight: 500; color: var(--muted); border-bottom: 2px solid transparent; }
+    .tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+    .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { background: #f8fafc; font-weight: 600; position: sticky; top: 0; }
+    th .sub { display: block; font-size: 11px; color: var(--muted); font-weight: 400; }
+    tr:hover td { background: #f8fafc; }
+    .pagination { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 13px; }
+    .hidden { display: none; }
+    .recon-box { margin-top: 12px; padding: 12px; background: #f8fafc; border-radius: 8px; border: 1px solid var(--border); font-size: 13px; }
+    .recon-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>NCPDP 返利平面文件解析原型</h1>
+    <span>配置驱动 · 流式解析 · 支持 v04.01 (HD/UD/US/TR)</span>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <div class="upload-bar">
+        <label>
+          选择平面文件 (.txt / .dat)
+          <input type="file" id="fileInput" />
+        </label>
+        <label>
+          布局格式
+          <select id="formatSelect"></select>
+        </label>
+        <label>
+          字符编码
+          <select id="charsetSelect">
+            <option value="">默认 (UTF-8)</option>
+            <option value="UTF-8">UTF-8</option>
+            <option value="US-ASCII">US-ASCII</option>
+            <option value="ISO-8859-1">ISO-8859-1</option>
+            <option value="Cp037">Cp037 (EBCDIC US)</option>
+            <option value="IBM1047">IBM1047 (EBCDIC Open)</option>
+          </select>
+        </label>
+        <div style="padding-top: 18px; display: flex; gap: 8px;">
+          <button id="parseBtn" onclick="uploadAndParse()">上传并解析</button>
+          <button id="exportXlsxBtn" class="secondary hidden" onclick="downloadExport('xlsx')">导出 Excel (.xlsx)</button>
+          <button id="exportCsvBtn" class="secondary hidden" onclick="downloadExport('csv')">导出 CSV (.csv)</button>
+        </div>
+      </div>
+      <div id="statusMsg" style="margin-top:10px; font-size:13px; color:var(--muted);"></div>
+    </div>
+
+    <div id="resultSection" class="hidden">
+      <div class="stats" id="statsGrid"></div>
+
+      <div class="card" id="batchSection">
+        <h3 style="margin:0 0 12px 0; font-size:15px;">文件头信息 & 文件尾核对 (HD / TR)</h3>
+        <div id="batchContainer"></div>
+      </div>
+
+      <div class="card">
+        <div class="tabs">
+          <div class="tab active" id="tabDetails" onclick="switchTab('details')">明细数据预览 (<span id="detailTabCount">0</span>)</div>
+          <div class="tab" id="tabErrors" onclick="switchTab('errors')">校验错误清单 (<span id="errorTabCount">0</span>)</div>
+        </div>
+
+        <div id="panelDetails">
+          <div class="toolbar">
+            <div style="display:flex; gap:8px; align-items:center;">
+              <input type="text" id="searchInput" placeholder="搜索 NDC / 药房 / 计划 / 理赔号..." style="width:260px;" onkeydown="if(event.key==='Enter') loadDetails(0)" />
+              <button class="secondary" onclick="loadDetails(0)">搜索</button>
+              <label style="font-size:13px; display:flex; align-items:center; gap:4px; margin-left:8px;">
+                <input type="checkbox" id="showAllFields" onchange="renderDetailTable()" />
+                显示全部 83 个字段
+              </label>
+            </div>
+            <div style="font-size:12px; color:var(--muted);" id="detailHint"></div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead id="detailThead"></thead>
+              <tbody id="detailTbody"></tbody>
+            </table>
+          </div>
+          <div class="pagination">
+            <button class="secondary" id="prevBtn" onclick="loadDetails(currentPage - 1)">上一页</button>
+            <span id="pageInfo">第 1 / 1 页</span>
+            <button class="secondary" id="nextBtn" onclick="loadDetails(currentPage + 1)">下一页</button>
+          </div>
+        </div>
+
+        <div id="panelErrors" class="hidden">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>行号</th>
+                  <th>级别</th>
+                  <th>记录类型</th>
+                  <th>字段名</th>
+                  <th>原始值</th>
+                  <th>错误说明</th>
+                </tr>
+              </thead>
+              <tbody id="errorTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const KEY_FIELDS = [
+      "Record Type", "Line Number", "Data Level", "Plan ID Code", "Plan Name",
+      "Service Provider ID", "Product/Service ID", "Product Description",
+      "Date Of Service", "Total Quantity", "Rebate Per Unit Amount",
+      "Requested Rebate Amount", "Formulary Code", "Claim Number",
+      "Record Purpose Indicator", "Invoice Rate 1", "Invoice Rate 3"
+    ];
+
+    let currentResultId = null;
+    let currentPage = 0;
+    let totalPages = 1;
+    let lastDetailData = null;
+
+    async function initFormats() {
+      const res = await fetch('/api/formats');
+      const formats = await res.json();
+      const sel = document.getElementById('formatSelect');
+      sel.innerHTML = formats.map(f =>
+        `<option value="${f.formatId}">${f.formatName} (${f.recordLength}字节)</option>`
+      ).join('');
+    }
+
+    async function uploadAndParse() {
+      const fileInput = document.getElementById('fileInput');
+      if (!fileInput.files.length) {
+        alert('请先选择一个平面文件');
+        return;
+      }
+      const btn = document.getElementById('parseBtn');
+      const msg = document.getElementById('statusMsg');
+      btn.disabled = true;
+      msg.textContent = '正在流式解析并校验，请稍候...';
+
+      const formData = new FormData();
+      formData.append('file', fileInput.files[0]);
+      formData.append('formatId', document.getElementById('formatSelect').value);
+      const charset = document.getElementById('charsetSelect').value;
+      if (charset) formData.append('charset', charset);
+
+      try {
+        const res = await fetch('/api/parse', { method: 'POST', body: formData });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || '解析失败');
+
+        currentResultId = data.resultId;
+        msg.textContent = `解析完成：${data.fileName}（编码 ${data.charset}，共 ${data.totalLines} 行）`;
+        document.getElementById('exportXlsxBtn').classList.remove('hidden');
+        document.getElementById('exportCsvBtn').classList.remove('hidden');
+        document.getElementById('resultSection').classList.remove('hidden');
+
+        renderSummary(data);
+        renderBatches(data.batches || []);
+        renderErrors(data.errors || []);
+        await loadDetails(0);
+      } catch (e) {
+        msg.textContent = '错误：' + e.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function renderSummary(data) {
+      const qty = data.grandCalculatedSums?.['Total Quantity'] ?? 0;
+      const amt = data.grandCalculatedSums?.['Requested Rebate Amount'] ?? 0;
+      const errClass = data.errorCount > 0 ? 'err' : 'ok';
+      document.getElementById('detailTabCount').textContent = data.detailCount;
+      document.getElementById('errorTabCount').textContent = (data.errors || []).length;
+
+      document.getElementById('statsGrid').innerHTML = `
+        <div class="stat"><div class="label">总行数 / 批次数</div><div class="val">${data.totalLines} / ${(data.batches||[]).length}</div></div>
+        <div class="stat"><div class="label">用量明细条数 (UD/US)</div><div class="val">${data.detailCount}</div></div>
+        <div class="stat ${errClass}"><div class="label">校验错误 / 警告</div><div class="val">${data.errorCount} / ${data.warningCount}</div></div>
+        <div class="stat"><div class="label">明细合计数量 (Total Quantity)</div><div class="val">${Number(qty).toLocaleString('en-US', {maximumFractionDigits:3})}</div></div>
+        <div class="stat"><div class="label">明细申请返利总额 ($)</div><div class="val">$${Number(amt).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2})}</div></div>
+      `;
+    }
+
+    function renderBatches(batches) {
+      const container = document.getElementById('batchContainer');
+      if (!batches.length) {
+        container.innerHTML = '<span style="color:var(--err);">未检测到有效批次</span>';
+        return;
+      }
+      container.innerHTML = batches.map(b => {
+        const hd = b.header?.fields || {};
+        const tr = b.trailer?.fields || {};
+        const cntBadge = b.recordCountMatched
+          ? '<span class="badge ok">一致</span>'
+          : '<span class="badge err">不一致</span>';
+
+        const sumRows = Object.keys(b.calculatedSums || {}).map(k => {
+          const calc = b.calculatedSums[k];
+          const trKey = k === 'Total Quantity' ? 'Grand Total Quantity' : 'Grand Total Requested Amount';
+          const trVal = b.trailerSums?.[trKey];
+          const ok = b.sumMatched?.[trKey];
+          const badge = ok ? '<span class="badge ok">一致</span>' : '<span class="badge err">不一致</span>';
+          return `<div>${trKey}：TR 申报 <b>${trVal ?? '未填'}</b> vs 明细汇总 <b>${calc}</b> ${badge}</div>`;
+        }).join('');
+
+        return `
+          <div style="margin-bottom:14px; padding-bottom:12px; border-bottom:1px dashed var(--border);">
+            <div style="font-weight:600; margin-bottom:8px;">批次 #${b.batchIndex}（批次号: ${escapeHtml(hd['Rebate Batch Number'] || '-')}）</div>
+            <div class="kv-grid">
+              <div class="kv-item"><div class="k">版本 / 提交码</div><div class="v">${escapeHtml(hd['Rebate Version Release Number'] || '-')} / ${escapeHtml(hd['Submit Code'] || '-')}</div></div>
+              <div class="kv-item"><div class="k">传输日期 / 传输控制号</div><div class="v">${escapeHtml(hd['Transmission Date'] || '-')} / ${escapeHtml(hd['Transmission Control Number'] || '-')}</div></div>
+              <div class="kv-item"><div class="k">返利周期</div><div class="v">${escapeHtml(hd['Rebate Period Start Date'] || '-')} ~ ${escapeHtml(hd['Rebate Period End Date'] || '-')}</div></div>
+              <div class="kv-item"><div class="k">签约机构 (PMO)</div><div class="v">${escapeHtml(hd['Contracting Organization (PMO) Name'] || '-')} (${escapeHtml(hd['Contracting Organization (PMO) ID Code'] || '-')})</div></div>
+              <div class="kv-item"><div class="k">厂商 (PICO)</div><div class="v">${escapeHtml(hd['Manufacturer (PICO) Name'] || '-')} (${escapeHtml(hd['Manufacturer (PICO) ID Code'] || '-')})</div></div>
+              <div class="kv-item"><div class="k">合同号 (PICO / PMO)</div><div class="v">${escapeHtml(hd['Manufacturer (PICO) Contract Number'] || '-')} / ${escapeHtml(hd['Contracting Organization (PMO) Contract Number'] || '-')}</div></div>
+            </div>
+            <div class="recon-box">
+              <strong>文件尾 (TR) 对账结果：</strong>${b.trailer ? '' : '<span class="badge err">缺少 TR 记录</span>'}
+              <div class="recon-row">
+                <div>总记录数：TR 申报 <b>${b.trailerRecordCount ?? '未填'}</b> vs 实际 <b>${b.actualTotalRecordCount}</b>（明细 ${b.detailCount} 条） ${cntBadge}</div>
+                ${sumRows}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function loadDetails(page) {
+      if (!currentResultId) return;
+      currentPage = Math.max(0, page);
+      const search = document.getElementById('searchInput').value.trim();
+      const url = `/api/results/${currentResultId}/details?page=${currentPage}&size=50&search=${encodeURIComponent(search)}`;
+      const res = await fetch(url);
+      lastDetailData = await res.json();
+      totalPages = Math.max(1, lastDetailData.totalPages || 1);
+      renderDetailTable();
+    }
+
+    function renderDetailTable() {
+      if (!lastDetailData) return;
+      const showAll = document.getElementById('showAllFields').checked;
+      const fields = showAll
+        ? lastDetailData.fields
+        : lastDetailData.fields.filter(f => KEY_FIELDS.includes(f.name));
+
+      document.getElementById('detailHint').textContent =
+        `共 ${lastDetailData.totalElements} 条匹配明细，当前显示 ${fields.length} 列`;
+
+      document.getElementById('detailThead').innerHTML = '<tr><th>行号</th>' + fields.map(f =>
+        `<th>${escapeHtml(f.name)}${f.internalName ? '<span class="sub">' + escapeHtml(f.internalName) + '</span>' : ''}</th>`
+      ).join('') + '</tr>';
+
+      const rows = lastDetailData.content || [];
+      document.getElementById('detailTbody').innerHTML = rows.length ? rows.map(r =>
+        `<tr><td>${r.lineNumber}</td>` + fields.map(f => {
+          const v = r.fields?.[f.name];
+          return `<td>${v === null || v === undefined ? '' : escapeHtml(String(v))}</td>`;
+        }).join('') + '</tr>'
+      ).join('') : '<tr><td colspan="20" style="text-align:center;color:var(--muted);">暂无明细数据</td></tr>';
+
+      document.getElementById('pageInfo').textContent = `第 ${currentPage + 1} / ${totalPages} 页`;
+      document.getElementById('prevBtn').disabled = currentPage <= 0;
+      document.getElementById('nextBtn').disabled = currentPage + 1 >= totalPages;
+    }
+
+    function renderErrors(errors) {
+      const tbody = document.getElementById('errorTbody');
+      if (!errors.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--ok);font-weight:600;">校验全部通过，无错误或警告！</td></tr>';
+        return;
+      }
+      tbody.innerHTML = errors.map(e => {
+        const cls = e.severity === 'ERROR' ? 'err' : 'warn';
+        return `
+          <tr>
+            <td>${e.lineNumber}</td>
+            <td><span class="badge ${cls}">${e.severity}</span></td>
+            <td>${escapeHtml(e.recordType)}</td>
+            <td>${escapeHtml(e.fieldName)}</td>
+            <td><code>${escapeHtml(e.rawValue || '')}</code></td>
+            <td>${escapeHtml(e.message)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function switchTab(tab) {
+      document.getElementById('tabDetails').classList.toggle('active', tab === 'details');
+      document.getElementById('tabErrors').classList.toggle('active', tab === 'errors');
+      document.getElementById('panelDetails').classList.toggle('hidden', tab !== 'details');
+      document.getElementById('panelErrors').classList.toggle('hidden', tab !== 'errors');
+    }
+
+    function downloadExport(type) {
+      if (!currentResultId) return;
+      window.location.href = `/api/results/${currentResultId}/export/${type}`;
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    initFormats();
+  </script>
+</body>
+</html>

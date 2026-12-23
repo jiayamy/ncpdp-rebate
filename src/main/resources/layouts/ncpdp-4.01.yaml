@@ -1,0 +1,1948 @@
+# NCPDP Manufacturer Rebate Flat File Implementation Guide v04.01 (April 2007)
+# Chapter 7: Utilization Flat File Structure (800-byte fixed-length records)
+formatId: "ncpdp-4.01"
+formatName: "NCPDP Manufacturer Rebate Utilization Flat File v04.01"
+version: "04.01"
+charset: "UTF-8"
+recordLength: 800
+recordTypeStart: 1
+recordTypeLength: 2
+dataLevelField: "Data Level"
+versionField: "Rebate Version Release Number"
+
+trailerReconciliation:
+  headerRecordType: "HD"
+  trailerRecordType: "TR"
+  detailRecordTypes: ["UD", "US"]
+  totalRecordCountField: "Total Record Count"
+  includeHeaderAndTrailerInCount: true
+  sumChecks:
+    - detailField: "Total Quantity"
+      trailerField: "Grand Total Quantity"
+      label: "总数量 (Grand Total Quantity)"
+    - detailField: "Requested Rebate Amount"
+      trailerField: "Grand Total Requested Amount"
+      label: "总申请返利金额 (Grand Total Requested Amount)"
+
+recordTypes:
+  HD:
+    name: "Header Record"
+    description: "文件头记录 (7.3.1)"
+    fields:
+      - name: "Record Type"
+        dataClass: "T"
+        type: "AN"
+        start: 1
+        end: 2
+        length: 2
+        usageByDataLevel: { CP: "R", CN: "R", PP: "R", PN: "R" }
+        comment: "HD=Header"
+      - name: "Submit Code"
+        dataClass: "T"
+        type: "AN"
+        start: 3
+        end: 4
+        length: 2
+        usageByDataLevel: { CP: "R", CN: "R", PP: "R", PN: "R" }
+        comment: "Refer to Data Dictionary for valid values."
+      - name: "Rebate Version Release Number"
+        dataClass: "T"
+        type: "AN"
+        start: 5
+        end: 9
+        length: 5
+        usageByDataLevel: { CP: "R", CN: "R", PP: "R", PN: "R" }
+        formatHint: "VV.RR"
+        comment: "This File is 04.01"
+      - name: "Transmission Date"
+        dataClass: "T"
+        type: "DATE"
+        start: 10
+        end: 17
+        length: 8
+        usageByDataLevel: { CP: "R", CN: "R", PP: "R", PN: "R" }
+        formatHint: "CCYYMMDD"
+        comment: "Date file was created."
+      - name: "Transmission Control Number"
+        dataClass: "T"
+        type: "AN"
+        start: 18
+        end: 26
+        length: 9
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        comment: "Unique number that identifies the whole transmission."
+      - name: "Rebate Batch Number"
+        dataClass: "T"
+        type: "AN"
+        start: 27
+        end: 41
+        length: 15
+        usageByDataLevel: { CP: "R", CN: "R", PP: "R", PN: "R" }
+        comment: "Unique number to identify the batch being submitted. This can be an invoice number."
+      - name: "Manufacturer (PICO) Contract Number"
+        dataClass: "B"
+        type: "AN"
+        start: 42
+        end: 56
+        length: 15
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        comment: "Manufacturer assigned Contract Number."
+      - name: "Contracting Organization (PMO) Contract Number"
+        dataClass: "B"
+        type: "AN"
+        start: 57
+        end: 71
+        length: 15
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        comment: "Contracting Organization assigned Contract Number."
+      - name: "Rebate Period Start Date"
+        dataClass: "B"
+        type: "DATE"
+        start: 72
+        end: 79
+        length: 8
+        usageByDataLevel: { CP: "R", CN: "R", PP: "R", PN: "R" }
+        formatHint: "CCYYMMDD"
+        comment: "Start Date of rebate period."
+      - name: "Rebate Period End Date"
+        dataClass: "B"
+        type: "DATE"
+        start: 80
+        end: 87
+        length: 8
+        usageByDataLevel: { CP: "R", CN: "R", PP: "R", PN: "R" }
+        formatHint: "CCYYMMDD"
+        comment: "End Date of rebate period."
+      - name: "Contracting Organization (PMO) ID Qualifier"
+        dataClass: "T"
+        type: "AN"
+        start: 88
+        end: 89
+        length: 2
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        comment: "Refer to Data Dictionary for valid values."
+      - name: "Contracting Organization (PMO) ID Code"
+        dataClass: "B"
+        type: "AN"
+        start: 90
+        end: 106
+        length: 17
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+      - name: "Contracting Organization (PMO) Name"
+        dataClass: "B"
+        type: "AN"
+        start: 107
+        end: 136
+        length: 30
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+      - name: "Data Provider ID Qualifier"
+        dataClass: "T"
+        type: "AN"
+        start: 137
+        end: 138
+        length: 2
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        comment: "Refer to Data Dictionary for valid values."
+      - name: "Data Provider ID Code"
+        dataClass: "B"
+        type: "AN"
+        start: 139
+        end: 155
+        length: 17
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+      - name: "Data Provider Name"
+        dataClass: "B"
+        type: "AN"
+        start: 156
+        end: 185
+        length: 30
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+      - name: "Manufacturer (PICO) ID Qualifier"
+        dataClass: "T"
+        type: "AN"
+        start: 186
+        end: 187
+        length: 2
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        comment: "Refer to Data Dictionary for valid values."
+      - name: "Manufacturer (PICO) ID Code"
+        dataClass: "B"
+        type: "AN"
+        start: 188
+        end: 204
+        length: 17
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+      - name: "Manufacturer (PICO) Name"
+        dataClass: "B"
+        type: "AN"
+        start: 205
+        end: 234
+        length: 30
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+      - name: "Filler"
+        dataClass: "T"
+        type: "AN"
+        start: 235
+        end: 800
+        length: 566
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        comment: "Spec PDF prints length 556 (typo); positions 235-800 span 566 chars."
+  UD:
+    name: "Utilization Detail Record"
+    description: "用量明细记录 (7.3.2-7.3.5)"
+    fields:
+      - name: "Record Type"
+        dataClass: "T"
+        type: "AN"
+        start: 1
+        end: 2
+        length: 2
+        usageByDataLevel: { CP: "R", CN: "R", PP: "R", PN: "R" }
+        comment: "UD=Utilization Detail"
+      - name: "Line Number"
+        dataClass: "T"
+        type: "N"
+        start: 3
+        end: 13
+        length: 11
+        usageByDataLevel: { CP: "R", CN: "R", PP: "R", PN: "R" }
+        comment: "Unique number that identifies the record."
+      - name: "Data Level"
+        dataClass: "T"
+        type: "AN"
+        start: 14
+        end: 15
+        length: 2
+        usageByDataLevel: { CP: "R", CN: "R", PP: "R", PN: "R" }
+        internalName: "data_level"
+        comment: "CP/CN/PP/PN - Refer to Data Dictionary for valid values."
+      - name: "Plan ID Qualifier"
+        dataClass: "T"
+        type: "AN"
+        start: 16
+        end: 16
+        length: 1
+        usageByDataLevel: { CP: "N/A", CN: "N/A", PP: "R", PN: "R" }
+        internalName: "plan_ID_qualifier"
+        comment: "Refer to Data Dictionary for valid values."
+      - name: "Plan ID Code"
+        dataClass: "B"
+        type: "AN"
+        start: 17
+        end: 33
+        length: 17
+        usageByDataLevel: { CP: "N/A", CN: "N/A", PP: "R", PN: "R" }
+        internalName: "PLAN_ID_CODE"
+      - name: "Plan Name"
+        dataClass: "B"
+        type: "AN"
+        start: 34
+        end: 63
+        length: 30
+        usageByDataLevel: { CP: "N/A", CN: "N/A", PP: "R", PN: "R" }
+        internalName: "PLAN_NAME"
+      - name: "Service Provider ID Qualifier"
+        dataClass: "T"
+        type: "AN"
+        start: 64
+        end: 65
+        length: 2
+        usageByDataLevel: { CP: "R", CN: "N/A", PP: "R", PN: "N/A" }
+        internalName: "service_provider_ID_qualifier"
+        comment: "Refer to Data Dictionary for valid values"
+      - name: "Service Provider ID"
+        dataClass: "B"
+        type: "AN"
+        start: 66
+        end: 80
+        length: 15
+        usageByDataLevel: { CP: "R", CN: "N/A", PP: "R", PN: "N/A" }
+        internalName: "PHARMACY_ID_CODE"
+        comment: "Refer to Data Dictionary for valid values"
+      - name: "Entity Zip/Postal Code"
+        dataClass: "B"
+        type: "AN"
+        start: 81
+        end: 95
+        length: 15
+        usageByDataLevel: { CP: "S", CN: "N/A", PP: "S", PN: "N/A" }
+        internalName: "entity_zip"
+      - name: "Pharmacy Service Type"
+        dataClass: "B"
+        type: "N"
+        start: 96
+        end: 97
+        length: 2
+        usageByDataLevel: { CP: "S", CN: "N/A", PP: "S", PN: "N/A" }
+        internalName: "PHARMACY_SERVICE_TYPE"
+        comment: "Between trading partners an indicator to flag defined levels or providers"
+      - name: "Product/Service ID Qualifier"
+        dataClass: "T"
+        type: "AN"
+        start: 98
+        end: 99
+        length: 2
+        usageByDataLevel: { CP: "R", CN: "R", PP: "R", PN: "R" }
+        internalName: "product_ID_qualifier"
+        comment: "Refer to Data Dictionary for valid values."
+      - name: "Product/Service ID"
+        dataClass: "B"
+        type: "AN"
+        start: 100
+        end: 118
+        length: 19
+        usageByDataLevel: { CP: "R", CN: "R", PP: "R", PN: "R" }
+        internalName: "PRODUCT_ID_CODE"
+      - name: "Product Description"
+        dataClass: "B"
+        type: "AN"
+        start: 119
+        end: 148
+        length: 30
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "PRODUCT_DESCRIPTION"
+      - name: "Dispense as Written (DAW)/Product Selection Code"
+        dataClass: "B"
+        type: "AN"
+        start: 149
+        end: 149
+        length: 1
+        usageByDataLevel: { CP: "C", CN: "N/A", PP: "C", PN: "N/A" }
+        internalName: "dispense_as_written"
+        comment: "Refer to Data Dictionary for valid values."
+      - name: "Total Quantity"
+        dataClass: "B"
+        type: "N"
+        start: 150
+        end: 164
+        length: 15
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 3
+        signed: true
+        internalName: "TOTAL_QUANTITY"
+        formatHint: "99999999999v999b or 99999999999v999-"
+      - name: "Unit of Measure"
+        dataClass: "B"
+        type: "AN"
+        start: 165
+        end: 166
+        length: 2
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "unit_of_measure"
+        comment: "Refer to Data Dictionary for valid values."
+      - name: "Dosage Form ID Code"
+        dataClass: "B"
+        type: "AN"
+        start: 167
+        end: 168
+        length: 2
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        comment: "Refer to Data Dictionary for valid values."
+      - name: "Diagnosis Code"
+        dataClass: "B"
+        type: "AN"
+        start: 169
+        end: 174
+        length: 6
+        usageByDataLevel: { CP: "C", CN: "N/A", PP: "C", PN: "N/A" }
+        comment: "Refer to Data Dictionary for valid values."
+      - name: "Rebate Days Supply"
+        dataClass: "B"
+        type: "N"
+        start: 175
+        end: 178
+        length: 4
+        usageByDataLevel: { CP: "C", CN: "N/A", PP: "C", PN: "N/A" }
+        signed: true
+        internalName: "rebate_days_supply"
+        formatHint: "999b or 999-"
+      - name: "Prescription Type"
+        dataClass: "B"
+        type: "N"
+        start: 179
+        end: 180
+        length: 2
+        usageByDataLevel: { CP: "C", CN: "N/A", PP: "S", PN: "N/A" }
+        internalName: "prescription_type"
+        comment: "Refer to Data Dictionary for valid values."
+      - name: "Total Number of Prescriptions"
+        dataClass: "B"
+        type: "N"
+        start: 181
+        end: 188
+        length: 8
+        usageByDataLevel: { CP: "N/A", CN: "R", PP: "N/A", PN: "R" }
+        signed: true
+        internalName: "total_number_prescriptions"
+        formatHint: "9999999b or 9999999-"
+        comment: "For Summary-level Records only. Value is total net number of prescriptions."
+      - name: "Prescription/Service Reference Number Qualifier"
+        dataClass: "T"
+        type: "AN"
+        start: 189
+        end: 189
+        length: 1
+        usageByDataLevel: { CP: "R", CN: "N/A", PP: "R", PN: "N/A" }
+        internalName: "prescription_reference_num_qualifier"
+        comment: "Refer to Data Dictionary for valid values."
+      - name: "Prescription/Service Reference Number"
+        dataClass: "B"
+        type: "N"
+        start: 190
+        end: 201
+        length: 12
+        usageByDataLevel: { CP: "R", CN: "N/A", PP: "R", PN: "N/A" }
+        internalName: "prescription_ref_num"
+      - name: "Date Of Service"
+        dataClass: "B"
+        type: "DATE"
+        start: 202
+        end: 209
+        length: 8
+        usageByDataLevel: { CP: "R", CN: "N/A", PP: "R", PN: "N/A" }
+        internalName: "DATE_OF_SERVICE"
+        formatHint: "CCYYMMDD"
+      - name: "Therapeutic Class Code Qualifier"
+        dataClass: "T"
+        type: "AN"
+        start: 210
+        end: 210
+        length: 1
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "therapeutic_class_code_qualifier"
+        comment: "Refer to Data Dictionary for valid values."
+      - name: "Therapeutic Class Code"
+        dataClass: "B"
+        type: "AN"
+        start: 211
+        end: 227
+        length: 17
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "PAYOUT_CID"
+      - name: "Therapeutic Class Description"
+        dataClass: "B"
+        type: "AN"
+        start: 228
+        end: 257
+        length: 30
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "REBATE_PROGRAM"
+      - name: "Reimbursement Qualifier"
+        dataClass: "T"
+        type: "AN"
+        start: 258
+        end: 259
+        length: 2
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "reimbursement_qualifier"
+        comment: "Refer to Data Dictionary for valid values."
+      - name: "Reimbursement Amount"
+        dataClass: "B"
+        type: "N"
+        start: 260
+        end: 271
+        length: 12
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 2
+        signed: true
+        internalName: "reimbursement_amt"
+        formatHint: "999999999v99b or 999999999v99-"
+      - name: "Reimbursement Date"
+        dataClass: "B"
+        type: "DATE"
+        start: 272
+        end: 279
+        length: 8
+        usageByDataLevel: { CP: "C", CN: "N/A", PP: "C", PN: "N/A" }
+        internalName: "reimbursement_date"
+        formatHint: "CCYYMMDD"
+        comment: "Date Provider or Payer was Reimbursed."
+      - name: "Patient Liability Amount"
+        dataClass: "B"
+        type: "N"
+        start: 280
+        end: 291
+        length: 12
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 2
+        signed: true
+        internalName: "patient_liability_amt"
+        formatHint: "999999999v99b or 999999999v99-"
+        comment: "Amount of Patient out-of-pocket Cost"
+      - name: "Fill Number"
+        dataClass: "B"
+        type: "N"
+        start: 292
+        end: 293
+        length: 2
+        usageByDataLevel: { CP: "C", CN: "N/A", PP: "C", PN: "N/A" }
+        internalName: "fill_num"
+        comment: "Refer to Data Dictionary for valid values"
+      - name: "Record Purpose Indicator"
+        dataClass: "T"
+        type: "AN"
+        start: 294
+        end: 294
+        length: 1
+        usageByDataLevel: { CP: "R", CN: "R", PP: "R", PN: "R" }
+        internalName: "record_purpose_indicator"
+        comment: "Refer to Data Dictionary for valid values."
+      - name: "Rebate Per Unit Amount"
+        dataClass: "B"
+        type: "N"
+        start: 295
+        end: 306
+        length: 12
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 6
+        signed: true
+        internalName: "REBATE_PER_UNIT_AMOUNT"
+        formatHint: "99999v999999b or 99999v999999-"
+      - name: "Requested Rebate Amount"
+        dataClass: "B"
+        type: "N"
+        start: 307
+        end: 318
+        length: 12
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 2
+        signed: true
+        internalName: "REQUESTED_REBATE_AMOUNT"
+        formatHint: "999999999v99b or 999999999v99-"
+      - name: "Formulary Code"
+        dataClass: "B"
+        type: "AN"
+        start: 319
+        end: 335
+        length: 17
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "FORMULARY_CODE"
+        comment: "Contracting Organization Assigned."
+      - name: "Prescriber ID Qualifier"
+        dataClass: "T"
+        type: "AN"
+        start: 336
+        end: 337
+        length: 2
+        usageByDataLevel: { CP: "C", CN: "N/A", PP: "C", PN: "N/A" }
+        internalName: "presciber_ID_qualifier"
+        comment: "Refer to Data Dictionary for valid values."
+      - name: "Prescriber ID"
+        dataClass: "B"
+        type: "AN"
+        start: 338
+        end: 352
+        length: 15
+        usageByDataLevel: { CP: "C", CN: "N/A", PP: "C", PN: "N/A" }
+        internalName: "prescriber_ID"
+      - name: "Encrypted Patient ID Code"
+        dataClass: "B"
+        type: "AN"
+        start: 353
+        end: 369
+        length: 17
+        usageByDataLevel: { CP: "C", CN: "N/A", PP: "C", PN: "N/A" }
+        internalName: "encrypted_patient_ID"
+      - name: "Claim Number"
+        dataClass: "B"
+        type: "N"
+        start: 370
+        end: 389
+        length: 20
+        usageByDataLevel: { CP: "R", CN: "N/A", PP: "R", PN: "N/A" }
+        internalName: "CLAIM_NUMBER"
+      - name: "Compound Code"
+        dataClass: "B"
+        type: "N"
+        start: 390
+        end: 390
+        length: 1
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "compound_code"
+        comment: "Refer to Data Dictionary for valid values"
+      - name: "Dispensing Status"
+        dataClass: "B"
+        type: "AN"
+        start: 391
+        end: 391
+        length: 1
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "dispensing_status"
+        comment: "Values: blank, C, P."
+      - name: "Other Coverage Code"
+        dataClass: "B"
+        type: "N"
+        start: 392
+        end: 393
+        length: 2
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "other_coverage_code"
+      - name: "Benefit Stage Qualifier"
+        dataClass: "T"
+        type: "N"
+        start: 394
+        end: 395
+        length: 2
+        usageByDataLevel: { CP: "C", CN: "N/A", PP: "C", PN: "N/A" }
+        internalName: "benefit_stage_qualifier"
+        comment: "Designates stage of benefit for member."
+      - name: "Adjudication Date"
+        dataClass: "B"
+        type: "DATE"
+        start: 396
+        end: 403
+        length: 8
+        usageByDataLevel: { CP: "C", CN: "N/A", PP: "C", PN: "N/A" }
+        internalName: "adjudication_date"
+        formatHint: "CCYYMMDD"
+        comment: "Date claim was processed by an Adjudication system"
+      - name: "Adjudication Time"
+        dataClass: "B"
+        type: "TIME"
+        start: 404
+        end: 409
+        length: 6
+        usageByDataLevel: { CP: "C", CN: "N/A", PP: "C", PN: "N/A" }
+        internalName: "adjudication_time"
+        formatHint: "HHMMSS"
+        comment: "Time claim was adjudicated."
+      - name: "Segment Qualifier 1"
+        dataClass: "T"
+        type: "AN"
+        start: 410
+        end: 411
+        length: 2
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "segment_qualifier_1"
+      - name: "Segment 1"
+        dataClass: "B"
+        type: "AN"
+        start: 412
+        end: 431
+        length: 20
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "segment_1"
+      - name: "Segment Qualifier 2"
+        dataClass: "T"
+        type: "AN"
+        start: 432
+        end: 433
+        length: 2
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "segment_qualifier_2"
+      - name: "Segment 2"
+        dataClass: "B"
+        type: "AN"
+        start: 434
+        end: 453
+        length: 20
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "LCM"
+      - name: "Segment Qualifier 3"
+        dataClass: "T"
+        type: "AN"
+        start: 454
+        end: 455
+        length: 2
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "segment_qualifier_3"
+      - name: "Segment 3"
+        dataClass: "B"
+        type: "AN"
+        start: 456
+        end: 475
+        length: 20
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "segment_3"
+      - name: "Segment Qualifier 4"
+        dataClass: "T"
+        type: "AN"
+        start: 476
+        end: 477
+        length: 2
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "segment_qualifier_4"
+      - name: "Segment 4"
+        dataClass: "B"
+        type: "AN"
+        start: 478
+        end: 497
+        length: 20
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "segment_4"
+      - name: "Segment Qualifier 5"
+        dataClass: "T"
+        type: "AN"
+        start: 498
+        end: 499
+        length: 2
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "BID_EID"
+      - name: "Segment 5"
+        dataClass: "B"
+        type: "AN"
+        start: 500
+        end: 519
+        length: 20
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "BID_EID_NAME"
+      - name: "Segment Qualifier 6"
+        dataClass: "T"
+        type: "AN"
+        start: 520
+        end: 521
+        length: 2
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "segment_qualifier_6"
+      - name: "Segment 6"
+        dataClass: "B"
+        type: "AN"
+        start: 522
+        end: 541
+        length: 20
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "segment_6"
+      - name: "Invoice Type 1"
+        dataClass: "T"
+        type: "AN"
+        start: 542
+        end: 544
+        length: 3
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "invoice_type_1"
+        comment: "Refer to Data Dictionary for valid values"
+      - name: "Invoice Rate 1"
+        dataClass: "B"
+        type: "N"
+        start: 545
+        end: 553
+        length: 9
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 5
+        signed: true
+        internalName: "REBATE_PCT"
+        formatHint: "999v99999b or 999v99999-"
+      - name: "Invoice Price 1"
+        dataClass: "B"
+        type: "N"
+        start: 554
+        end: 565
+        length: 12
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 6
+        signed: true
+        internalName: "invoice_price_1"
+        formatHint: "99999v999999b or 99999v999999-"
+      - name: "Invoiced Per Unit Amount 1"
+        dataClass: "B"
+        type: "N"
+        start: 566
+        end: 577
+        length: 12
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 6
+        signed: true
+        internalName: "invoice_per_unit_amount_1"
+        formatHint: "99999v999999b or 99999v999999-"
+      - name: "Invoiced Amount 1"
+        dataClass: "B"
+        type: "N"
+        start: 578
+        end: 589
+        length: 12
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 6
+        signed: true
+        internalName: "invoiced_amount_1"
+        formatHint: "99999v999999b or 99999v999999-"
+      - name: "Invoice Type 2"
+        dataClass: "T"
+        type: "AN"
+        start: 590
+        end: 592
+        length: 3
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "invoice_type_2"
+        comment: "Refer to Data Dictionary for valid values"
+      - name: "Invoice Rate 2"
+        dataClass: "B"
+        type: "N"
+        start: 593
+        end: 601
+        length: 9
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 5
+        signed: true
+        internalName: "invoice_rate_2"
+        formatHint: "999v99999b or 999v99999-"
+      - name: "Invoice Price 2"
+        dataClass: "B"
+        type: "N"
+        start: 602
+        end: 613
+        length: 12
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 6
+        signed: true
+        internalName: "invoice_price_2"
+        formatHint: "99999v999999b or 99999v999999-"
+      - name: "Invoiced Per Unit Amount 2"
+        dataClass: "B"
+        type: "N"
+        start: 614
+        end: 625
+        length: 12
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 6
+        signed: true
+        internalName: "invoice_per_unit_amount_2"
+        formatHint: "99999v999999b or 99999v999999-"
+      - name: "Invoiced Amount 2"
+        dataClass: "B"
+        type: "N"
+        start: 626
+        end: 637
+        length: 12
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 6
+        signed: true
+        internalName: "invoiced_amount_2"
+        formatHint: "99999v999999b or 99999v999999-"
+      - name: "Invoice Type 3"
+        dataClass: "T"
+        type: "AN"
+        start: 638
+        end: 640
+        length: 3
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "invoice_type_3"
+        comment: "Refer to Data Dictionary for valid values"
+      - name: "Invoice Rate 3"
+        dataClass: "B"
+        type: "N"
+        start: 641
+        end: 649
+        length: 9
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 5
+        signed: true
+        internalName: "ADMIN_FEE_PCT"
+        formatHint: "999v99999b or 999v99999-"
+      - name: "Invoice Price 3"
+        dataClass: "B"
+        type: "N"
+        start: 650
+        end: 661
+        length: 12
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 6
+        signed: true
+        internalName: "invoice_price_3"
+        formatHint: "99999v999999b or 99999v999999-"
+      - name: "Invoiced Per Unit Amount 3"
+        dataClass: "B"
+        type: "N"
+        start: 662
+        end: 673
+        length: 12
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 6
+        signed: true
+        internalName: "REQUESTED_ADMIN_FEE"
+        formatHint: "99999v999999b or 99999v999999-"
+      - name: "Invoiced Amount 3"
+        dataClass: "B"
+        type: "N"
+        start: 674
+        end: 685
+        length: 12
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 6
+        signed: true
+        internalName: "invoiced_amount_3"
+        formatHint: "99999v999999b or 99999v999999-"
+      - name: "Invoice Type 4"
+        dataClass: "T"
+        type: "AN"
+        start: 686
+        end: 688
+        length: 3
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "invoice_type_4"
+        comment: "Refer to Data Dictionary for valid values"
+      - name: "Invoice Rate 4"
+        dataClass: "B"
+        type: "N"
+        start: 689
+        end: 697
+        length: 9
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 5
+        signed: true
+        internalName: "invoice_rate_4"
+        formatHint: "999v99999b or 999v99999-"
+      - name: "Invoice Price 4"
+        dataClass: "B"
+        type: "N"
+        start: 698
+        end: 709
+        length: 12
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 6
+        signed: true
+        internalName: "invoice_price_4"
+        formatHint: "99999v999999b or 99999v999999-"
+      - name: "Invoiced Per Unit Amount 4"
+        dataClass: "B"
+        type: "N"
+        start: 710
+        end: 721
+        length: 12
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 6
+        signed: true
+        internalName: "invoiced_per_unit_amt_4"
+        formatHint: "99999v999999b or 99999v999999-"
+      - name: "Invoiced Amount 4"
+        dataClass: "T"
+        type: "N"
+        start: 722
+        end: 733
+        length: 12
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 6
+        signed: true
+        internalName: "PriceProtection_amt_4"
+        formatHint: "99999v999999b or 99999v999999-"
+      - name: "Invoice Type 5"
+        dataClass: "T"
+        type: "AN"
+        start: 734
+        end: 736
+        length: 3
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        comment: "Refer to Data Dictionary for valid values"
+      - name: "Invoice Rate 5"
+        dataClass: "B"
+        type: "N"
+        start: 737
+        end: 745
+        length: 9
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 5
+        signed: true
+        formatHint: "999v99999b or 999v99999-"
+      - name: "Invoice Price 5"
+        dataClass: "B"
+        type: "N"
+        start: 746
+        end: 757
+        length: 12
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 6
+        signed: true
+        formatHint: "99999v999999b or 99999v999999-"
+      - name: "Invoiced Per Unit Amount 5"
+        dataClass: "B"
+        type: "N"
+        start: 758
+        end: 769
+        length: 12
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 6
+        signed: true
+        formatHint: "99999v999999b or 99999v999999-"
+      - name: "Invoiced Amount 5"
+        dataClass: "B"
+        type: "N"
+        start: 770
+        end: 781
+        length: 12
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 6
+        signed: true
+        internalName: "invoiced_amount_5"
+        formatHint: "99999v999999b or 99999v999999-"
+      - name: "Filler"
+        dataClass: "T"
+        type: "AN"
+        start: 782
+        end: 800
+        length: 19
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+  US:
+    name: "Utilization Detail State Format"
+    description: "州格式用量明细记录 (7.3.6-7.3.9)"
+    fields:
+      - name: "Record Type"
+        dataClass: "T"
+        type: "AN"
+        start: 1
+        end: 2
+        length: 2
+        usageByDataLevel: { CP: "R", CN: "R", PP: "R", PN: "R" }
+        comment: "US=Utilization State Format"
+      - name: "Line Number"
+        dataClass: "T"
+        type: "N"
+        start: 3
+        end: 13
+        length: 11
+        usageByDataLevel: { CP: "R", CN: "R", PP: "R", PN: "R" }
+        comment: "Unique number that identifies the record."
+      - name: "Data Level"
+        dataClass: "T"
+        type: "AN"
+        start: 14
+        end: 15
+        length: 2
+        usageByDataLevel: { CP: "R", CN: "R", PP: "R", PN: "R" }
+        internalName: "data_level"
+        comment: "CP/CN/PP/PN - Refer to Data Dictionary for valid values."
+      - name: "Plan ID Qualifier"
+        dataClass: "T"
+        type: "AN"
+        start: 16
+        end: 16
+        length: 1
+        usageByDataLevel: { CP: "N/A", CN: "N/A", PP: "C", PN: "C" }
+        internalName: "plan_ID_qualifier"
+        comment: "Refer to Data Dictionary for valid values."
+      - name: "Plan ID Code"
+        dataClass: "B"
+        type: "AN"
+        start: 17
+        end: 33
+        length: 17
+        usageByDataLevel: { CP: "N/A", CN: "N/A", PP: "C", PN: "C" }
+        internalName: "PLAN_ID_CODE"
+      - name: "Plan Name"
+        dataClass: "B"
+        type: "AN"
+        start: 34
+        end: 63
+        length: 30
+        usageByDataLevel: { CP: "N/A", CN: "N/A", PP: "C", PN: "C" }
+        internalName: "PLAN_NAME"
+      - name: "Service Provider ID Qualifier"
+        dataClass: "T"
+        type: "AN"
+        start: 64
+        end: 65
+        length: 2
+        usageByDataLevel: { CP: "R", CN: "N/A", PP: "R", PN: "N/A" }
+        internalName: "service_provider_ID_qualifier"
+        comment: "Refer to Data Dictionary for valid values"
+      - name: "Service Provider ID"
+        dataClass: "B"
+        type: "AN"
+        start: 66
+        end: 80
+        length: 15
+        usageByDataLevel: { CP: "R", CN: "N/A", PP: "R", PN: "N/A" }
+        internalName: "PHARMACY_ID_CODE"
+        comment: "Refer to Data Dictionary for valid values"
+      - name: "Entity Zip/Postal Code"
+        dataClass: "B"
+        type: "AN"
+        start: 81
+        end: 95
+        length: 15
+        usageByDataLevel: { CP: "C", CN: "N/A", PP: "C", PN: "N/A" }
+        internalName: "entity_zip"
+      - name: "Pharmacy Service Type"
+        dataClass: "B"
+        type: "N"
+        start: 96
+        end: 97
+        length: 2
+        usageByDataLevel: { CP: "C", CN: "N/A", PP: "C", PN: "N/A" }
+        internalName: "PHARMACY_SERVICE_TYPE"
+        comment: "Between trading partners an indicator to flag defined levels or providers"
+      - name: "Product/Service ID Qualifier"
+        dataClass: "T"
+        type: "AN"
+        start: 98
+        end: 99
+        length: 2
+        usageByDataLevel: { CP: "R", CN: "R", PP: "R", PN: "R" }
+        internalName: "product_ID_qualifier"
+        comment: "Refer to Data Dictionary for valid values."
+      - name: "Product/Service ID"
+        dataClass: "B"
+        type: "AN"
+        start: 100
+        end: 118
+        length: 19
+        usageByDataLevel: { CP: "R", CN: "R", PP: "R", PN: "R" }
+        internalName: "PRODUCT_ID_CODE"
+      - name: "Product Description"
+        dataClass: "B"
+        type: "AN"
+        start: 119
+        end: 148
+        length: 30
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "PRODUCT_DESCRIPTION"
+      - name: "Dispense as Written (DAW)/Product Selection Code"
+        dataClass: "B"
+        type: "AN"
+        start: 149
+        end: 149
+        length: 1
+        usageByDataLevel: { CP: "C", CN: "N/A", PP: "C", PN: "N/A" }
+        internalName: "dispense_as_written"
+        comment: "Refer to Data Dictionary for valid values."
+      - name: "Total Quantity"
+        dataClass: "B"
+        type: "N"
+        start: 150
+        end: 164
+        length: 15
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 3
+        signed: true
+        internalName: "TOTAL_QUANTITY"
+        formatHint: "99999999999v999b or 99999999999v999-"
+      - name: "Unit of Measure"
+        dataClass: "B"
+        type: "AN"
+        start: 165
+        end: 166
+        length: 2
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "unit_of_measure"
+        comment: "Refer to Data Dictionary for valid values."
+      - name: "Dosage Form ID Code"
+        dataClass: "B"
+        type: "AN"
+        start: 167
+        end: 168
+        length: 2
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        comment: "Refer to Data Dictionary for valid values."
+      - name: "Diagnosis Code"
+        dataClass: "B"
+        type: "AN"
+        start: 169
+        end: 174
+        length: 6
+        usageByDataLevel: { CP: "C", CN: "N/A", PP: "C", PN: "N/A" }
+        comment: "Refer to Data Dictionary for valid values."
+      - name: "Rebate Days Supply"
+        dataClass: "B"
+        type: "N"
+        start: 175
+        end: 178
+        length: 4
+        usageByDataLevel: { CP: "C", CN: "N/A", PP: "C", PN: "N/A" }
+        signed: true
+        internalName: "rebate_days_supply"
+        formatHint: "999b or 999-"
+      - name: "Prescription Type"
+        dataClass: "B"
+        type: "N"
+        start: 179
+        end: 180
+        length: 2
+        usageByDataLevel: { CP: "C", CN: "N/A", PP: "C", PN: "N/A" }
+        internalName: "prescription_type"
+        comment: "Refer to Data Dictionary for valid values."
+      - name: "Total Number of Prescriptions"
+        dataClass: "B"
+        type: "N"
+        start: 181
+        end: 188
+        length: 8
+        usageByDataLevel: { CP: "N/A", CN: "R", PP: "N/A", PN: "R" }
+        signed: true
+        internalName: "total_number_prescriptions"
+        formatHint: "9999999b or 9999999-"
+        comment: "For Summary-level Records only. Value is total net number of prescriptions."
+      - name: "Prescription/Service Reference Number Qualifier"
+        dataClass: "T"
+        type: "AN"
+        start: 189
+        end: 189
+        length: 1
+        usageByDataLevel: { CP: "R", CN: "N/A", PP: "R", PN: "N/A" }
+        internalName: "prescription_reference_num_qualifier"
+        comment: "Refer to Data Dictionary for valid values."
+      - name: "Prescription/Service Reference Number"
+        dataClass: "B"
+        type: "N"
+        start: 190
+        end: 201
+        length: 12
+        usageByDataLevel: { CP: "R", CN: "N/A", PP: "R", PN: "N/A" }
+        internalName: "prescription_ref_num"
+      - name: "Date Of Service"
+        dataClass: "B"
+        type: "DATE"
+        start: 202
+        end: 209
+        length: 8
+        usageByDataLevel: { CP: "R", CN: "N/A", PP: "R", PN: "N/A" }
+        internalName: "DATE_OF_SERVICE"
+        formatHint: "CCYYMMDD"
+      - name: "Therapeutic Class Code Qualifier"
+        dataClass: "T"
+        type: "AN"
+        start: 210
+        end: 210
+        length: 1
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "therapeutic_class_code_qualifier"
+        comment: "Refer to Data Dictionary for valid values."
+      - name: "Therapeutic Class Code"
+        dataClass: "B"
+        type: "AN"
+        start: 211
+        end: 227
+        length: 17
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "PAYOUT_CID"
+      - name: "Therapeutic Class Description"
+        dataClass: "B"
+        type: "AN"
+        start: 228
+        end: 257
+        length: 30
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "REBATE_PROGRAM"
+      - name: "Reimbursement Qualifier"
+        dataClass: "T"
+        type: "AN"
+        start: 258
+        end: 259
+        length: 2
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "reimbursement_qualifier"
+        comment: "Refer to Data Dictionary for valid values."
+      - name: "Reimbursement Amount"
+        dataClass: "B"
+        type: "N"
+        start: 260
+        end: 271
+        length: 12
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 2
+        signed: true
+        internalName: "reimbursement_amt"
+        formatHint: "999999999v99b or 999999999v99-"
+      - name: "Reimbursement Date"
+        dataClass: "B"
+        type: "DATE"
+        start: 272
+        end: 279
+        length: 8
+        usageByDataLevel: { CP: "C", CN: "N/A", PP: "C", PN: "N/A" }
+        internalName: "reimbursement_date"
+        formatHint: "CCYYMMDD"
+        comment: "Date Provider or Payer was Reimbursed."
+      - name: "Patient Liability Amount"
+        dataClass: "B"
+        type: "N"
+        start: 280
+        end: 291
+        length: 12
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 2
+        signed: true
+        internalName: "patient_liability_amt"
+        formatHint: "999999999v99b or 999999999v99-"
+        comment: "Amount of Patient out-of-pocket Cost"
+      - name: "Fill Number"
+        dataClass: "B"
+        type: "N"
+        start: 292
+        end: 293
+        length: 2
+        usageByDataLevel: { CP: "C", CN: "N/A", PP: "C", PN: "N/A" }
+        internalName: "fill_num"
+        comment: "Refer to Data Dictionary for valid values"
+      - name: "Record Purpose Indicator"
+        dataClass: "T"
+        type: "AN"
+        start: 294
+        end: 294
+        length: 1
+        usageByDataLevel: { CP: "R", CN: "R", PP: "R", PN: "R" }
+        internalName: "record_purpose_indicator"
+        comment: "Refer to Data Dictionary for valid values."
+      - name: "Rebate Per Unit Amount"
+        dataClass: "B"
+        type: "N"
+        start: 295
+        end: 306
+        length: 12
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 6
+        signed: true
+        internalName: "REBATE_PER_UNIT_AMOUNT"
+        formatHint: "99999v999999b or 99999v999999-"
+      - name: "Requested Rebate Amount"
+        dataClass: "B"
+        type: "N"
+        start: 307
+        end: 318
+        length: 12
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 2
+        signed: true
+        internalName: "REQUESTED_REBATE_AMOUNT"
+        formatHint: "999999999v99b or 999999999v99-"
+      - name: "Formulary Code"
+        dataClass: "B"
+        type: "AN"
+        start: 319
+        end: 335
+        length: 17
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "FORMULARY_CODE"
+        comment: "Contracting Organization Assigned."
+      - name: "Prescriber ID Qualifier"
+        dataClass: "T"
+        type: "AN"
+        start: 336
+        end: 337
+        length: 2
+        usageByDataLevel: { CP: "C", CN: "N/A", PP: "C", PN: "N/A" }
+        internalName: "presciber_ID_qualifier"
+        comment: "Refer to Data Dictionary for valid values."
+      - name: "Prescriber ID"
+        dataClass: "B"
+        type: "AN"
+        start: 338
+        end: 352
+        length: 15
+        usageByDataLevel: { CP: "C", CN: "N/A", PP: "C", PN: "N/A" }
+        internalName: "prescriber_ID"
+      - name: "Encrypted Patient ID Code"
+        dataClass: "B"
+        type: "AN"
+        start: 353
+        end: 369
+        length: 17
+        usageByDataLevel: { CP: "C", CN: "N/A", PP: "C", PN: "N/A" }
+        internalName: "encrypted_patient_ID"
+      - name: "Claim Number"
+        dataClass: "B"
+        type: "N"
+        start: 370
+        end: 389
+        length: 20
+        usageByDataLevel: { CP: "R", CN: "N/A", PP: "R", PN: "N/A" }
+        internalName: "CLAIM_NUMBER"
+      - name: "Compound Code"
+        dataClass: "B"
+        type: "N"
+        start: 390
+        end: 390
+        length: 1
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "compound_code"
+        comment: "Refer to Data Dictionary for valid values"
+      - name: "Dispensing Status"
+        dataClass: "B"
+        type: "AN"
+        start: 391
+        end: 391
+        length: 1
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "dispensing_status"
+        comment: "Values: blank, C, P."
+      - name: "Other Coverage Code"
+        dataClass: "B"
+        type: "N"
+        start: 392
+        end: 393
+        length: 2
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "other_coverage_code"
+      - name: "Benefit Stage Qualifier"
+        dataClass: "B"
+        type: "N"
+        start: 394
+        end: 395
+        length: 2
+        usageByDataLevel: { CP: "C", CN: "N/A", PP: "C", PN: "N/A" }
+        internalName: "benefit_stage_qualifier"
+        comment: "Designates stage of benefit for member."
+      - name: "Adjudication Date"
+        dataClass: "B"
+        type: "DATE"
+        start: 396
+        end: 403
+        length: 8
+        usageByDataLevel: { CP: "C", CN: "N/A", PP: "C", PN: "N/A" }
+        internalName: "adjudication_date"
+        formatHint: "CCYYMMDD"
+        comment: "Date claim was processed by an Adjudication system"
+      - name: "Adjudication Time"
+        dataClass: "B"
+        type: "TIME"
+        start: 404
+        end: 409
+        length: 6
+        usageByDataLevel: { CP: "C", CN: "N/A", PP: "C", PN: "N/A" }
+        internalName: "adjudication_time"
+        formatHint: "HHMMSS"
+        comment: "Time claim was adjudicated."
+      - name: "Segment Qualifier 1"
+        dataClass: "T"
+        type: "AN"
+        start: 410
+        end: 411
+        length: 2
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "segment_qualifier_1"
+      - name: "Segment 1"
+        dataClass: "B"
+        type: "AN"
+        start: 412
+        end: 431
+        length: 20
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "segment_1"
+      - name: "Segment Qualifier 2"
+        dataClass: "T"
+        type: "AN"
+        start: 432
+        end: 433
+        length: 2
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "segment_qualifier_2"
+      - name: "Segment 2"
+        dataClass: "B"
+        type: "AN"
+        start: 434
+        end: 453
+        length: 20
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "LCM"
+      - name: "Segment Qualifier 3"
+        dataClass: "T"
+        type: "AN"
+        start: 454
+        end: 455
+        length: 2
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "segment_qualifier_3"
+      - name: "Segment 3"
+        dataClass: "B"
+        type: "AN"
+        start: 456
+        end: 475
+        length: 20
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "segment_3"
+      - name: "Segment Qualifier 4"
+        dataClass: "T"
+        type: "AN"
+        start: 476
+        end: 477
+        length: 2
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "segment_qualifier_4"
+      - name: "Segment 4"
+        dataClass: "B"
+        type: "AN"
+        start: 478
+        end: 497
+        length: 20
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "segment_4"
+      - name: "Segment Qualifier 5"
+        dataClass: "T"
+        type: "AN"
+        start: 498
+        end: 499
+        length: 2
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "BID_EID"
+      - name: "Segment 5"
+        dataClass: "B"
+        type: "AN"
+        start: 500
+        end: 519
+        length: 20
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "BID_EID_NAME"
+      - name: "Segment Qualifier 6"
+        dataClass: "T"
+        type: "AN"
+        start: 520
+        end: 521
+        length: 2
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "segment_qualifier_6"
+      - name: "Segment 6"
+        dataClass: "B"
+        type: "AN"
+        start: 522
+        end: 541
+        length: 20
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "segment_6"
+      - name: "Invoice Type 1"
+        dataClass: "T"
+        type: "AN"
+        start: 542
+        end: 544
+        length: 3
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "invoice_type_1"
+        comment: "Refer to Data Dictionary for valid values"
+      - name: "Invoice Rate 1"
+        dataClass: "B"
+        type: "N"
+        start: 545
+        end: 553
+        length: 9
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 5
+        signed: true
+        internalName: "REBATE_PCT"
+        formatHint: "999v99999b or 999v99999-"
+      - name: "Invoice Price 1"
+        dataClass: "B"
+        type: "N"
+        start: 554
+        end: 565
+        length: 12
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 6
+        signed: true
+        internalName: "invoice_price_1"
+        formatHint: "99999v999999b or 99999v999999-"
+      - name: "Invoiced Per Unit Amount 1"
+        dataClass: "B"
+        type: "N"
+        start: 566
+        end: 577
+        length: 12
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 6
+        signed: true
+        internalName: "invoice_per_unit_amount_1"
+        formatHint: "99999v999999b or 99999v999999-"
+      - name: "Invoiced Amount 1"
+        dataClass: "B"
+        type: "N"
+        start: 578
+        end: 589
+        length: 12
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 2
+        signed: true
+        internalName: "invoiced_amount_1"
+        formatHint: "999999999v99b or 999999999v99-"
+      - name: "Invoice Type 2"
+        dataClass: "T"
+        type: "AN"
+        start: 590
+        end: 592
+        length: 3
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "invoice_type_2"
+        comment: "Refer to Data Dictionary for valid values"
+      - name: "Invoice Rate 2"
+        dataClass: "B"
+        type: "N"
+        start: 593
+        end: 601
+        length: 9
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 5
+        signed: true
+        internalName: "invoice_rate_2"
+        formatHint: "999v99999b or 999v99999-"
+      - name: "Invoice Price 2"
+        dataClass: "B"
+        type: "N"
+        start: 602
+        end: 613
+        length: 12
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 6
+        signed: true
+        internalName: "invoice_price_2"
+        formatHint: "99999v999999b or 99999v999999-"
+      - name: "Invoiced Per Unit Amount 2"
+        dataClass: "B"
+        type: "N"
+        start: 614
+        end: 625
+        length: 12
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 6
+        signed: true
+        internalName: "invoice_per_unit_amount_2"
+        formatHint: "99999v999999b or 99999v999999-"
+      - name: "Invoiced Amount 2"
+        dataClass: "B"
+        type: "N"
+        start: 626
+        end: 637
+        length: 12
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 2
+        signed: true
+        internalName: "invoiced_amount_2"
+        formatHint: "999999999v99b or 999999999v99-"
+      - name: "Invoice Type 3"
+        dataClass: "T"
+        type: "AN"
+        start: 638
+        end: 640
+        length: 3
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "invoice_type_3"
+        comment: "Refer to Data Dictionary for valid values"
+      - name: "Invoice Rate 3"
+        dataClass: "B"
+        type: "N"
+        start: 641
+        end: 649
+        length: 9
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 5
+        signed: true
+        internalName: "ADMIN_FEE_PCT"
+        formatHint: "999v99999b or 999v99999-"
+      - name: "Invoice Price 3"
+        dataClass: "B"
+        type: "N"
+        start: 650
+        end: 661
+        length: 12
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 6
+        signed: true
+        internalName: "invoice_price_3"
+        formatHint: "99999v999999b or 99999v999999-"
+      - name: "Invoiced Per Unit Amount 3"
+        dataClass: "B"
+        type: "N"
+        start: 662
+        end: 673
+        length: 12
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 6
+        signed: true
+        internalName: "REQUESTED_ADMIN_FEE"
+        formatHint: "99999v999999b or 99999v999999-"
+      - name: "Invoiced Amount 3"
+        dataClass: "B"
+        type: "N"
+        start: 674
+        end: 685
+        length: 12
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 2
+        signed: true
+        internalName: "invoiced_amount_3"
+        formatHint: "999999999v99b or 999999999v99-"
+      - name: "Invoice Type 4"
+        dataClass: "T"
+        type: "AN"
+        start: 686
+        end: 688
+        length: 3
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        internalName: "invoice_type_4"
+        comment: "Refer to Data Dictionary for valid values"
+      - name: "Invoice Rate 4"
+        dataClass: "B"
+        type: "N"
+        start: 689
+        end: 697
+        length: 9
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 5
+        signed: true
+        internalName: "invoice_rate_4"
+        formatHint: "999v99999b or 999v99999-"
+      - name: "Invoice Price 4"
+        dataClass: "B"
+        type: "N"
+        start: 698
+        end: 709
+        length: 12
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 6
+        signed: true
+        internalName: "invoice_price_4"
+        formatHint: "99999v999999b or 99999v999999-"
+      - name: "Invoiced Per Unit Amount 4"
+        dataClass: "B"
+        type: "N"
+        start: 710
+        end: 721
+        length: 12
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 6
+        signed: true
+        internalName: "invoiced_per_unit_amt_4"
+        formatHint: "99999v999999b or 99999v999999-"
+      - name: "Invoiced Amount 4"
+        dataClass: "B"
+        type: "N"
+        start: 722
+        end: 733
+        length: 12
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 2
+        signed: true
+        internalName: "PriceProtection_amt_4"
+        formatHint: "999999999v99b or 999999999v99-"
+      - name: "Invoice Type 5"
+        dataClass: "T"
+        type: "AN"
+        start: 734
+        end: 736
+        length: 3
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        comment: "Refer to Data Dictionary for valid values"
+      - name: "Invoice Rate 5"
+        dataClass: "B"
+        type: "N"
+        start: 737
+        end: 745
+        length: 9
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 5
+        signed: true
+        formatHint: "999v99999b or 999v99999-"
+      - name: "Invoice Price 5"
+        dataClass: "B"
+        type: "N"
+        start: 746
+        end: 757
+        length: 12
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 6
+        signed: true
+        formatHint: "99999v999999b or 99999v999999-"
+      - name: "Invoiced Per Unit Amount 5"
+        dataClass: "B"
+        type: "N"
+        start: 758
+        end: 769
+        length: 12
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 6
+        signed: true
+        formatHint: "99999v999999b or 99999v999999-"
+      - name: "Invoiced Amount 5"
+        dataClass: "B"
+        type: "N"
+        start: 770
+        end: 781
+        length: 12
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 2
+        signed: true
+        internalName: "invoiced_amount_5"
+        formatHint: "999999999v99b or 999999999v99-"
+      - name: "Filler"
+        dataClass: "T"
+        type: "AN"
+        start: 782
+        end: 800
+        length: 19
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+  TR:
+    name: "Trailer Record"
+    description: "文件尾记录 (7.3.10)"
+    fields:
+      - name: "Record Type"
+        dataClass: "T"
+        type: "AN"
+        start: 1
+        end: 2
+        length: 2
+        usageByDataLevel: { CP: "R", CN: "R", PP: "R", PN: "R" }
+        comment: "TR=Trailer"
+      - name: "Submit Code"
+        dataClass: "T"
+        type: "AN"
+        start: 3
+        end: 4
+        length: 2
+        usageByDataLevel: { CP: "R", CN: "R", PP: "R", PN: "R" }
+        comment: "Refer to Data Dictionary for valid values."
+      - name: "Rebate Version Release Number"
+        dataClass: "T"
+        type: "AN"
+        start: 5
+        end: 9
+        length: 5
+        usageByDataLevel: { CP: "R", CN: "R", PP: "R", PN: "R" }
+        formatHint: "VV.RR"
+        comment: "This File is 04.01."
+      - name: "Transmission Date"
+        dataClass: "T"
+        type: "DATE"
+        start: 10
+        end: 17
+        length: 8
+        usageByDataLevel: { CP: "R", CN: "R", PP: "R", PN: "R" }
+        formatHint: "CCYYMMDD"
+        comment: "Date file was created."
+      - name: "Transmission Control Number"
+        dataClass: "T"
+        type: "AN"
+        start: 18
+        end: 26
+        length: 9
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        comment: "Unique number that identifies the whole transmission."
+      - name: "Rebate Batch Number"
+        dataClass: "T"
+        type: "AN"
+        start: 27
+        end: 41
+        length: 15
+        usageByDataLevel: { CP: "R", CN: "R", PP: "R", PN: "R" }
+        comment: "Unique number to identify the batch being submitted. This can be an Invoice Number."
+      - name: "Manufacturer (PICO) Contract Number"
+        dataClass: "B"
+        type: "AN"
+        start: 42
+        end: 56
+        length: 15
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        comment: "Manufacturer assigned Contract Number."
+      - name: "Contracting Organization (PMO) Contract Number"
+        dataClass: "B"
+        type: "AN"
+        start: 57
+        end: 71
+        length: 15
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        comment: "Contracting Organization assigned Contract Number."
+      - name: "Rebate Period Start Date"
+        dataClass: "B"
+        type: "DATE"
+        start: 72
+        end: 79
+        length: 8
+        usageByDataLevel: { CP: "R", CN: "R", PP: "R", PN: "R" }
+        formatHint: "CCYYMMDD"
+        comment: "Start Date of rebate period."
+      - name: "Rebate Period End Date"
+        dataClass: "B"
+        type: "DATE"
+        start: 80
+        end: 87
+        length: 8
+        usageByDataLevel: { CP: "R", CN: "R", PP: "R", PN: "R" }
+        formatHint: "CCYYMMDD"
+        comment: "End Date of rebate period."
+      - name: "Contracting Organization (PMO) ID Qualifier"
+        dataClass: "T"
+        type: "AN"
+        start: 88
+        end: 89
+        length: 2
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        comment: "Refer to Data Dictionary for valid values."
+      - name: "Contracting Organization (PMO) ID Code"
+        dataClass: "B"
+        type: "AN"
+        start: 90
+        end: 106
+        length: 17
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+      - name: "Contracting Organization (PMO) Name"
+        dataClass: "B"
+        type: "AN"
+        start: 107
+        end: 136
+        length: 30
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+      - name: "Data Provider ID Qualifier"
+        dataClass: "T"
+        type: "AN"
+        start: 137
+        end: 138
+        length: 2
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        comment: "Refer to Data Dictionary for valid values."
+      - name: "Data Provider ID Code"
+        dataClass: "B"
+        type: "AN"
+        start: 139
+        end: 155
+        length: 17
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+      - name: "Data Provider Name"
+        dataClass: "B"
+        type: "AN"
+        start: 156
+        end: 185
+        length: 30
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+      - name: "Manufacturer (PICO) ID Qualifier"
+        dataClass: "T"
+        type: "AN"
+        start: 186
+        end: 187
+        length: 2
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        comment: "Refer to Data Dictionary for valid values."
+      - name: "Manufacturer (PICO) ID Code"
+        dataClass: "B"
+        type: "AN"
+        start: 188
+        end: 204
+        length: 17
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+      - name: "Manufacturer (PICO) Name"
+        dataClass: "B"
+        type: "AN"
+        start: 205
+        end: 234
+        length: 30
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+      - name: "Grand Total Quantity"
+        dataClass: "T"
+        type: "N"
+        start: 235
+        end: 249
+        length: 15
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 3
+        signed: true
+        formatHint: "99999999999v999b or 99999999999v999-"
+        comment: "If detail records contain this field, the total is required on the Trailer Record."
+      - name: "Grand Total Requested Amount"
+        dataClass: "T"
+        type: "N"
+        start: 250
+        end: 261
+        length: 12
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
+        impliedDecimals: 2
+        signed: true
+        formatHint: "999999999v99b or 999999999v99-"
+        comment: "If detail records contain this field, the total is required on the Trailer Record."
+      - name: "Total Record Count"
+        dataClass: "T"
+        type: "N"
+        start: 262
+        end: 272
+        length: 11
+        usageByDataLevel: { CP: "R", CN: "R", PP: "R", PN: "R" }
+        signed: true
+        formatHint: "9999999999b"
+        comment: "Count includes Header and Trailer, and all associated UD Records."
+      - name: "Filler"
+        dataClass: "T"
+        type: "AN"
+        start: 273
+        end: 800
+        length: 528
+        usageByDataLevel: { CP: "C", CN: "C", PP: "C", PN: "C" }
